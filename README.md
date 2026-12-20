@@ -12,6 +12,7 @@ Great WordPress development draws on the wider web ecosystem. This list includes
 
 - [Start here](#start-here)
 - [WordPress skills](#wordpress-skills)
+- [WooCommerce skills](#woocommerce-skills)
 - [Design and frontend skills](#design-and-frontend-skills)
 - [Content and writing skills](#content-and-writing-skills)
 - [Accessibility, performance, and quality skills](#accessibility-performance-and-quality-skills)
@@ -34,13 +35,13 @@ npx skills add addyosmani/web-quality-skills --skill accessibility
 
 For Impeccable, follow its [installation guide](https://impeccable.style/). MCP integrations have their own authentication, runtime, and client requirements; the commands above do not install them.
 
-**Selection:** public primary sources, identifiable maintainers, documented functionality, and a concrete WordPress use case. Inclusion is an editorial recommendation, not certification or vendor endorsement. Source documentation was checked on **September 5, 2026**; installations and live integrations were not tested. See [research notes](SOURCES.md) for scope, migrations, and exclusions.
+We select resources with public primary sources, identifiable maintainers, documented features, and a concrete WordPress use case. Inclusion is an editorial recommendation and carries no certification or vendor endorsement. We reviewed the initial sources on **September 5, 2026** and the latest additions on **December 20, 2026**. We did not test installations or live integrations. See the [research notes](SOURCES.md) for scope, migrations, and exclusions.
 
 <!-- skills:start -->
 
 ## WordPress skills
 
-These skills come from the maintained [WordPress/agent-skills](https://github.com/WordPress/agent-skills) collection. The former [Automattic/agent-skills](https://github.com/Automattic/agent-skills) repository is archived and points there. Check upstream version requirements before use.
+The [WordPress/agent-skills](https://github.com/WordPress/agent-skills) collection targets WordPress 7.0+ and PHP 7.4+. The archived [Automattic/agent-skills](https://github.com/Automattic/agent-skills) repository points there. The Gutenberg skills below come from the editor repository.
 
 ### Project orientation
 
@@ -58,15 +59,37 @@ These skills come from the maintained [WordPress/agent-skills](https://github.co
 
 - [wp-plugin-development](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-plugin-development/SKILL.md) — Guides plugin structure, settings, data handling, security checks, and release preparation.
 - [wp-rest-api](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-rest-api/SKILL.md) — Designs REST endpoints with schemas, authorization, input validation, and predictable responses.
-- [wp-abilities-api](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-abilities-api/SKILL.md) — Registers discoverable WordPress abilities and connects them to clients with appropriate permissions.
 - [wp-plugin-directory-guidelines](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-plugin-directory-guidelines/SKILL.md) — Reviews naming, licensing, distribution, and monetization against WordPress.org Plugin Directory guidance.
+
+### Abilities API
+
+For audits and verification, start with `wp-project-triage` on a local copy of the plugin. Both workflows use Bash, Node.js, and references from `wp-abilities-api`.
+
+- [wp-abilities-audit](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-abilities-audit/SKILL.md) — Proposes abilities based on a plugin's REST routes and permissions. Requires at least one REST controller.
+- [wp-ability-development](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-ability-development/SKILL.md) — Defines inputs, results, errors, and side effects for each ability. Checks that changes preserve existing calls.
+- [wp-abilities-api](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-abilities-api/SKILL.md) — Registers discoverable WordPress abilities and connects them to clients with appropriate permissions.
+- [wp-abilities-verify](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-abilities-verify/SKILL.md) — Checks schemas, permissions, and whether callbacks honor annotations such as `readonly`. Static checks run on the source. Testing exported tools requires a running test site and an MCP endpoint.
 
 ### Operations and development environments
 
 - [wp-wpcli-and-ops](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-wpcli-and-ops/SKILL.md) — Handles administration and maintenance through WP-CLI, including migrations and multisite tasks.
 - [wp-phpstan](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-phpstan/SKILL.md) — Configures static analysis for WordPress PHP, framework types, and existing-code baselines.
+- [wp-env](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-env/SKILL.md) — Configures local WordPress with `.wp-env.json` for MySQL, PHPUnit, and Xdebug. Use Docker and a Node.js version supported by `@wordpress/env`. Its experimental Playground runtime uses SQLite and lacks `wp-env run` and a separate test environment.
 - [wp-playground](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-playground/SKILL.md) — Selects Playground workflows for local execution, browser previews, snapshots, and debugging.
 - [blueprint](https://github.com/WordPress/agent-skills/blob/trunk/skills/blueprint/SKILL.md) — Authors and validates repeatable Playground environments using Blueprint JSON and bundled resources.
+
+### Gutenberg
+
+These skills use the tools and contributor guides in a local copy of [WordPress/gutenberg](https://github.com/WordPress/gutenberg).
+
+- [testing](https://github.com/WordPress/gutenberg/blob/trunk/.agents/skills/testing/SKILL.md) — Plans and runs Gutenberg tests with Jest, PHPUnit, and Playwright. PHP and end-to-end tests require the repository's wp-env test environment.
+- [package-runtime-compatibility](https://github.com/WordPress/gutenberg/blob/trunk/.agents/skills/package-runtime-compatibility/SKILL.md) — Tests a plugin's bundled `@wordpress/*` packages against dependencies supplied by different WordPress versions.
+
+## WooCommerce skills
+
+- [woocommerce-plugin-dev](https://github.com/Automattic/claude-woocommerce-toolkit/blob/main/skills/woocommerce-plugin-dev/SKILL.md) — **Automattic.** Plans and builds extensions with HPOS order storage and tests for Cart and Checkout block compatibility. Requires Claude Code. The sample project brief targets PHP 8.1+.
+- [woocommerce-upgrade-safety](https://github.com/Automattic/claude-woocommerce-toolkit/blob/main/skills/woocommerce-upgrade-safety/SKILL.md) — **Automattic.** Compares plugin versions for migration risks, saved payment tokens, hook changes, and rollback options. Requires Claude Code and the `references/` directory from `woocommerce-plugin-dev`.
+- [abilities-api-implement](https://github.com/woocommerce/agent-skills/blob/trunk/skills/abilities-api-implement/SKILL.md) — **WooCommerce.** Registers and tests abilities in an extension from a valid `wp-abilities-audit` report. Targets WooCommerce 10.9+, WordPress 6.9+, and PHP 7.4+. The full workflow includes a Git push and a pull request.
 
 ## Design and frontend skills
 
@@ -78,6 +101,13 @@ These skills come from the maintained [WordPress/agent-skills](https://github.co
 ## Content and writing skills
 
 - [no-ai-slop](https://github.com/petergyang/no-ai-slop/blob/main/skills/no-ai-slop/SKILL.md) — **Peter Yang.** Edits drafts to remove repetitive AI writing patterns while keeping the author's voice, or flags the patterns without rewriting. Useful for post, page, and interface copy. Instructions and examples are in English; it is not an AI-authorship detector.
+
+The [WordPress Marketing team](https://github.com/WordPress/marketing/blob/main/skills/README.md) provides the following skills for project communications. They use the shared US English style guide, available locally or online, and produce drafts for human review.
+
+- [wordpress-writer-news](https://github.com/WordPress/marketing/blob/main/skills/wordpress-writer-news/SKILL.md) — Turns release notes or a feature brief into a WordPress.org/news announcement using the project's News post rules.
+- [wordpress-writer-news-event-recap](https://github.com/WordPress/marketing/blob/main/skills/wordpress-writer-news-event-recap/SKILL.md) — Drafts a flagship WordCamp recap for WordPress.org/news. Uses the News rules, event site, schedule, news, keynote materials, and notes with attendance figures.
+- [wordpress-writer-showcase](https://github.com/WordPress/marketing/blob/main/skills/wordpress-writer-showcase/SKILL.md) — Drafts a two-paragraph WordPress Showcase entry about a site and how it uses WordPress. Requires the site URL and falls back to submission details if the site is unavailable.
+- [wordpress-writer-social](https://github.com/WordPress/marketing/blob/main/skills/wordpress-writer-social/SKILL.md) — Adapts the title, URL, and text of a WordPress community post to the length and linking rules of eight social platforms.
 
 ## Accessibility, performance, and quality skills
 
@@ -129,6 +159,8 @@ These are starting points, not tested bundles. Select tools for the work at hand
 | --- | --- |
 | Build a block theme | wp-block-themes + wp-patterns + Impeccable + Accessibility |
 | Develop a plugin | wp-plugin-development + wp-rest-api + wp-phpstan + Web App Testing |
+| Add abilities to a REST plugin | wp-project-triage + wp-abilities-audit + wp-ability-development + wp-abilities-api + wp-abilities-verify |
+| Prepare a WooCommerce extension update | woocommerce-plugin-dev + woocommerce-upgrade-safety + wp-env |
 | Investigate a slow site | wp-performance + Core Web Vitals + Chrome DevTools MCP |
 | Work with Elementor | Elementor MCP (beta) or EMCP Tools + Accessibility + Performance |
 | Build a repeatable demo | wp-playground + blueprint + Playwright MCP |

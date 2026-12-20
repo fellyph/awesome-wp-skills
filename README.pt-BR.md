@@ -12,6 +12,7 @@ Um bom desenvolvimento com WordPress aproveita todo o ecossistema da web. Esta l
 
 - [Comece aqui](#comece-aqui)
 - [Skills de WordPress](#skills-de-wordpress)
+- [Skills de WooCommerce](#skills-de-woocommerce)
 - [Skills de design e frontend](#skills-de-design-e-frontend)
 - [Skills de conteúdo e redação](#skills-de-conteúdo-e-redação)
 - [Skills de acessibilidade, desempenho e qualidade](#skills-de-acessibilidade-desempenho-e-qualidade)
@@ -34,13 +35,13 @@ npx skills add addyosmani/web-quality-skills --skill accessibility
 
 Para o Impeccable, siga o [guia de instalação](https://impeccable.style/). As integrações MCP têm requisitos próprios de autenticação, ambiente de execução e cliente; os comandos acima não as instalam.
 
-**Critérios de seleção:** fontes primárias públicas, responsáveis identificáveis, funcionalidades documentadas e uma aplicação concreta no WordPress. A inclusão é uma recomendação editorial, não uma certificação nem um endosso do fornecedor. A documentação das fontes foi verificada em **5 de setembro de 2026**; as instalações e integrações em funcionamento não foram testadas. Consulte as [notas da pesquisa](SOURCES.md) para saber mais sobre o escopo, as migrações e as exclusões.
+Selecionamos recursos com fontes primárias públicas, responsáveis identificáveis, funcionalidades documentadas e uma aplicação concreta no WordPress. A inclusão é uma recomendação editorial e não implica certificação nem endosso do fornecedor. Revisamos as fontes iniciais em **5 de setembro de 2026** e as adições mais recentes em **20 de dezembro de 2026**. Não testamos instalações nem integrações em funcionamento. Consulte as [notas da pesquisa](SOURCES.md) para saber mais sobre o escopo, as migrações e as exclusões.
 
 <!-- skills:start -->
 
 ## Skills de WordPress
 
-Estas skills fazem parte da coleção [WordPress/agent-skills](https://github.com/WordPress/agent-skills), que continua sendo mantida. O antigo repositório [Automattic/agent-skills](https://github.com/Automattic/agent-skills) está arquivado e aponta para ela. Confira os requisitos de versão no projeto de origem antes de usar.
+A coleção [WordPress/agent-skills](https://github.com/WordPress/agent-skills) foi criada para WordPress 7.0+ e PHP 7.4+. O repositório arquivado [Automattic/agent-skills](https://github.com/Automattic/agent-skills) aponta para ela. As skills do Gutenberg abaixo vêm do repositório do editor.
 
 ### Entendendo o projeto
 
@@ -58,15 +59,37 @@ Estas skills fazem parte da coleção [WordPress/agent-skills](https://github.co
 
 - [wp-plugin-development](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-plugin-development/SKILL.md) — Orienta a estrutura de plugins, configurações, tratamento de dados, verificações de segurança e preparação de versões.
 - [wp-rest-api](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-rest-api/SKILL.md) — Projeta endpoints REST com esquemas, autorização, validação de entrada e respostas previsíveis.
-- [wp-abilities-api](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-abilities-api/SKILL.md) — Registra habilidades do WordPress que podem ser descobertas e as conecta a clientes com as permissões adequadas.
 - [wp-plugin-directory-guidelines](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-plugin-directory-guidelines/SKILL.md) — Revisa nomes, licenciamento, distribuição e monetização conforme as diretrizes do Diretório de plugins do WordPress.org.
+
+### Abilities API
+
+Para auditar ou verificar um plugin, comece com `wp-project-triage` em uma cópia local do código. Ambos os fluxos usam Bash, Node.js e referências de `wp-abilities-api`.
+
+- [wp-abilities-audit](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-abilities-audit/SKILL.md) — Propõe habilidades com base nas rotas REST e nas permissões do plugin. Exige pelo menos um controlador REST.
+- [wp-ability-development](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-ability-development/SKILL.md) — Define entradas, resultados, erros e efeitos colaterais de cada habilidade. Verifica se as mudanças preservam a compatibilidade com as chamadas existentes.
+- [wp-abilities-api](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-abilities-api/SKILL.md) — Registra habilidades do WordPress que podem ser descobertas e as conecta a clientes com as permissões adequadas.
+- [wp-abilities-verify](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-abilities-verify/SKILL.md) — Verifica esquemas e permissões e confere se os callbacks respeitam anotações como `readonly`. A análise estática usa o código-fonte. Testar as ferramentas exportadas exige um site de testes em execução e um endpoint MCP.
 
 ### Operações e ambientes de desenvolvimento
 
 - [wp-wpcli-and-ops](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-wpcli-and-ops/SKILL.md) — Cuida da administração e manutenção com WP-CLI, incluindo migrações e tarefas em redes multisite.
 - [wp-phpstan](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-phpstan/SKILL.md) — Configura a análise estática de PHP para WordPress, os tipos do framework e as linhas de base para problemas já existentes no código.
+- [wp-env](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-env/SKILL.md) — Configura o WordPress local com `.wp-env.json` para usar MySQL, PHPUnit e Xdebug. Use Docker e uma versão do Node.js compatível com `@wordpress/env`. A opção experimental com Playground usa SQLite e não oferece `wp-env run` nem um ambiente separado para testes.
 - [wp-playground](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-playground/SKILL.md) — Seleciona fluxos de trabalho do Playground para execução local, prévias no navegador, snapshots e depuração.
 - [blueprint](https://github.com/WordPress/agent-skills/blob/trunk/skills/blueprint/SKILL.md) — Cria e valida ambientes reproduzíveis do Playground com Blueprint JSON e recursos incluídos no pacote.
+
+### Gutenberg
+
+Estas skills usam as ferramentas e os guias de contribuição de uma cópia local de [WordPress/gutenberg](https://github.com/WordPress/gutenberg).
+
+- [testing](https://github.com/WordPress/gutenberg/blob/trunk/.agents/skills/testing/SKILL.md) — Planeja e executa testes do Gutenberg com Jest, PHPUnit e Playwright. Os testes de PHP e de ponta a ponta exigem o ambiente de testes do wp-env configurado pelo repositório.
+- [package-runtime-compatibility](https://github.com/WordPress/gutenberg/blob/trunk/.agents/skills/package-runtime-compatibility/SKILL.md) — Testa a compatibilidade dos pacotes `@wordpress/*` incluídos no plugin com as dependências fornecidas por diferentes versões do WordPress.
+
+## Skills de WooCommerce
+
+- [woocommerce-plugin-dev](https://github.com/Automattic/claude-woocommerce-toolkit/blob/main/skills/woocommerce-plugin-dev/SKILL.md) — **Automattic.** Planeja e desenvolve extensões com armazenamento de pedidos em HPOS e testes de compatibilidade com os blocos de carrinho e finalização de compra. Exige Claude Code. O exemplo de projeto prevê PHP 8.1+.
+- [woocommerce-upgrade-safety](https://github.com/Automattic/claude-woocommerce-toolkit/blob/main/skills/woocommerce-upgrade-safety/SKILL.md) — **Automattic.** Compara versões do plugin para avaliar riscos de migração, tokens de pagamento salvos, mudanças em hooks e opções de reversão. Exige Claude Code e a pasta `references/` de `woocommerce-plugin-dev`.
+- [abilities-api-implement](https://github.com/woocommerce/agent-skills/blob/trunk/skills/abilities-api-implement/SKILL.md) — **WooCommerce.** Registra e testa habilidades em uma extensão a partir de um relatório válido de `wp-abilities-audit`. Foi criada para WooCommerce 10.9+, WordPress 6.9+ e PHP 7.4+. O fluxo completo inclui o envio de commits com Git e a abertura de um pull request.
 
 ## Skills de design e frontend
 
@@ -78,6 +101,13 @@ Estas skills fazem parte da coleção [WordPress/agent-skills](https://github.co
 ## Skills de conteúdo e redação
 
 - [no-ai-slop](https://github.com/petergyang/no-ai-slop/blob/main/skills/no-ai-slop/SKILL.md) — **Peter Yang.** Edita rascunhos para remover padrões repetitivos de escrita gerada por IA sem perder a voz de quem escreve, ou aponta os padrões sem reescrever. Útil para textos de posts, páginas e interfaces. As instruções e os exemplos estão em inglês; não é um detector de autoria por IA.
+
+A [equipe de marketing do WordPress](https://github.com/WordPress/marketing/blob/main/skills/README.md) mantém as skills a seguir para a comunicação do projeto. Elas usam o guia de estilo em inglês dos EUA, disponível localmente ou on-line, e produzem rascunhos para revisão humana.
+
+- [wordpress-writer-news](https://github.com/WordPress/marketing/blob/main/skills/wordpress-writer-news/SKILL.md) — Transforma notas de versão ou a descrição de uma funcionalidade em um anúncio para o WordPress.org/news, seguindo as regras editoriais do canal.
+- [wordpress-writer-news-event-recap](https://github.com/WordPress/marketing/blob/main/skills/wordpress-writer-news-event-recap/SKILL.md) — Prepara um resumo de um dos principais WordCamps para o WordPress.org/news. Usa as regras editoriais, o site do evento, a programação, as notícias, os materiais das palestras principais e as anotações com dados de participação.
+- [wordpress-writer-showcase](https://github.com/WordPress/marketing/blob/main/skills/wordpress-writer-showcase/SKILL.md) — Redige dois parágrafos para o WordPress Showcase sobre um site e como ele usa o WordPress. Exige a URL do site e recorre aos dados da inscrição se o site estiver indisponível.
+- [wordpress-writer-social](https://github.com/WordPress/marketing/blob/main/skills/wordpress-writer-social/SKILL.md) — Adapta o título, a URL e o texto de um post da comunidade WordPress aos limites de tamanho e às regras de links de oito redes sociais.
 
 ## Skills de acessibilidade, desempenho e qualidade
 
@@ -129,6 +159,8 @@ Estas combinações são pontos de partida, não pacotes testados. Selecione as 
 | --- | --- |
 | Criar um tema de blocos | wp-block-themes + wp-patterns + Impeccable + Accessibility |
 | Desenvolver um plugin | wp-plugin-development + wp-rest-api + wp-phpstan + Web App Testing |
+| Adicionar habilidades a um plugin com API REST | wp-project-triage + wp-abilities-audit + wp-ability-development + wp-abilities-api + wp-abilities-verify |
+| Preparar a atualização de uma extensão do WooCommerce | woocommerce-plugin-dev + woocommerce-upgrade-safety + wp-env |
 | Investigar um site lento | wp-performance + Core Web Vitals + Chrome DevTools MCP |
 | Trabalhar com Elementor | Elementor MCP (beta) ou EMCP Tools + Accessibility + Performance |
 | Criar uma demonstração reproduzível | wp-playground + blueprint + Playwright MCP |

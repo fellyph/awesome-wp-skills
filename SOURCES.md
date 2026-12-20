@@ -1,10 +1,10 @@
 # Research notes
 
-Initial documentation review: **2026-09-05**.
+The initial documentation review took place on **2026-09-05**. The [December update](#december-2026-update) covers 13 additions reviewed on **2026-12-20**.
 
 ## Scope and method
 
-The catalog currently lists 29 agent skills and 8 MCP integrations. Research was split across WordPress skills, general web skills, and MCP/site-builder integrations, then consolidated into the three READMEs.
+The catalog lists 42 agent skills and 8 MCP integrations across three language editions.
 
 Entries were selected from maintainer-controlled repositories and product documentation. Individual skill instructions were inspected, along with installation notes and relevant migration notices. The WordPress use cases and suggested combinations are editorial assessments of documented capabilities.
 
@@ -16,7 +16,7 @@ The README entry links are the primary evidence for each description. These coll
 
 | Source | What was checked |
 | --- | --- |
-| [WordPress/agent-skills](https://github.com/WordPress/agent-skills) | All 16 listed WordPress skill files, including wpds and wp-performance. Current collection targets WordPress 7.0+ and PHP 7.4+; inspect individual requirements for older projects. |
+| [WordPress/agent-skills](https://github.com/WordPress/agent-skills) | The initial 16 skills, including wpds and wp-performance, plus four additions in December. The collection targets WordPress 7.0+ and PHP 7.4+. Check individual requirements for older projects. |
 | [Impeccable](https://impeccable.style/) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Original repository, design skill/command distribution, and installation guidance. |
 | [Addy Osmani's web-quality-skills](https://github.com/addyosmani/web-quality-skills) | Six individual skill files; collection is unofficial and stack-agnostic. |
 | [Chrome DevTools skills](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Accessibility debugging instructions (a11y-debugging) using the accessibility tree, Lighthouse, and Chrome DevTools MCP. |
@@ -25,6 +25,19 @@ The README entry links are the primary evidence for each description. These coll
 | [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) | Skill file, its eval checklist, README, and MIT license, reviewed on 2026-09-07. Community project by Peter Yang, also distributed as a ChatGPT/Codex plugin. Suggested by Rafael M. Ehlers in comments on the maintainer's post and evaluated in [issue #3](https://github.com/fellyph/awesome-wp-skills/issues/3). Instructions, banned-word list, and examples are in English; behavior on Portuguese or Spanish text was not assessed. The skill names patterns and does not claim to detect AI authorship. |
 | [Cloudflare security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Actual skill, independent validation workflow, subagent support, and Node.js requirements. |
 | [Skills CLI](https://github.com/vercel-labs/skills) | Documented installation syntax; commands in the READMEs were not executed. |
+
+## December 2026 update
+
+We compared the catalog with the maintainers' repositories and searched skills.sh. We inspected the 13 new `SKILL.md` files linked in the READMEs and checked the supporting materials below. The review also covered the two [exclusions](#migrations-and-exclusions) recorded in December. The existing MCP entries and benchmark inputs retain their earlier review scope.
+
+| Source | Scope and limitations |
+| --- | --- |
+| [WordPress/agent-skills](https://github.com/WordPress/agent-skills/tree/trunk/skills) | `wp-abilities-audit` proposes abilities from REST controllers, `wp-ability-development` defines their behavior, and `wp-abilities-verify` checks the implementation. They complement the existing registration skill. Verifying exported tools requires calls to the actual MCP endpoint in a test environment. |
+| [Gutenberg’s wp-env package](https://github.com/WordPress/gutenberg/blob/trunk/packages/env/package.json) | The `wp-env` skill lists Node.js 18.12+, but the package manifest on `trunk` at review time (12.4.1) requires Node.js 22.13+. Check the installed version’s `engines` field. The Docker workflow supports MySQL and separate tests. The experimental Playground option has fewer features. |
+| [Gutenberg contributor skills](https://github.com/WordPress/gutenberg/tree/trunk/.agents/skills) | Reviewed the Jest, PHPUnit, and Playwright references for `testing` and the [package compatibility guide](https://github.com/WordPress/gutenberg/blob/trunk/docs/contributors/code/package-runtime-compatibility.md). These workflows depend on the Gutenberg checkout. The compatibility checks cover packages and WordPress dependencies that can update independently. |
+| [Automattic’s Claude WooCommerce Toolkit](https://github.com/Automattic/claude-woocommerce-toolkit) | `woocommerce-plugin-dev` covers new extensions and uses PHP 8.1 in its sample brief. `woocommerce-upgrade-safety` reviews changes affecting existing stores. Its three required reference files live in [woocommerce-plugin-dev/references](https://github.com/Automattic/claude-woocommerce-toolkit/tree/main/skills/woocommerce-plugin-dev/references). Keep them available when reviewing upgrades. |
+| [WooCommerce/agent-skills](https://github.com/woocommerce/agent-skills) | `abilities-api-implement` needs a valid audit document. Its loader skips registration below WooCommerce 10.9. The skill lists WordPress 6.9+ while the companion WordPress skills target 7.0+. The full workflow needs repository access to push commits and open a pull request. |
+| [WordPress Marketing](https://github.com/WordPress/marketing/blob/main/skills/README.md) | Reviewed the four writing workflows for News, flagship WordCamp recaps, Showcase and social posts. All use the [brand writing guide](https://github.com/WordPress/marketing/blob/main/shared/references/wordpress-brand-writing-style-guide.md). Both News workflows also require the [News post rules](https://github.com/WordPress/marketing/blob/main/shared/references/wordpress-news-post-rules.md). The guidance targets US English. Human review is expected before publication. |
 
 ## MCP requirements and status
 
@@ -46,6 +59,8 @@ The README entry links are the primary evidence for each description. These coll
 - [WPCursor/elementor-mcp](https://github.com/WPCursor/elementor-mcp) describes tools still to be implemented. It was excluded from this first round.
 - [React Best Practices](https://github.com/vercel-labs/agent-skills/blob/main/skills/react-best-practices/SKILL.md) from Vercel was listed in the first round and later removed. Its guidance is framework-specific and has no distinct WordPress use case beyond generic React advice.
 - [Automattic/wordpress-agent-skills](https://github.com/Automattic/wordpress-agent-skills) is a different repository with prototype theme/site workflows. Its beta/non-production status and lack of individual skill verification in this review kept it out of the initial catalog.
+- [Automattic/wp-skill](https://github.com/Automattic/wp-skill) combines Playground site management with block markup checks. We left it out in December because its [local setup guide](https://github.com/Automattic/wp-skill/blob/trunk/wordpress/references/local-sites.md) calls for disabling sandbox protections in some clients. The catalog already covers local Playground development and block editing.
+- [Flavian’s figma-to-fse-autonomous-workflow](https://github.com/PMDevSolutions/Flavian/blob/main/.claude/skills/figma-to-fse-autonomous-workflow/SKILL.md), suggested by its maintainer in [issue #36](https://github.com/fellyph/awesome-wp-skills/issues/36), failed source validation on 2026-12-20. The unquoted `description` contains a colon followed by a space after `Keywords`, which breaks YAML parsing. Recheck after the maintainer quotes the full value or uses a YAML block scalar. The workflow depends on Flavian’s project layout, Claude Code, Figma MCP and Playwright MCP.
 
 ## Localization
 
