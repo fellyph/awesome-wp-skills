@@ -1,14 +1,13 @@
 # Practical WordPress project benchmark
 
-The primary deliverable scenario is `agency-landing-page` v1.0.0: a complete,
-editable block theme for the fictional Northline agency. The 15 smaller tasks
-remain diagnostic tests. A search-form score describes that component only;
-it cannot establish whether a model can deliver a complete client website.
+In `agency-landing-page` v1.0.0, the model builds an editable block theme for
+Northline, a fictional agency. The 15 diagnostic tasks test individual components.
+A search-form score alone cannot tell you whether the model can deliver a site.
 
-The new `wordpress-project-v2` profile and `landing-page-v1` rubric are reported
-separately from `files-only-v1` / `micro-v1`. Configurations and reports reject
-mixed profiles. This pilot is exploratory, with one run per condition; it does
-not support a general model or skill ranking.
+The runner keeps the `wordpress-project-v2` profile and `landing-page-v1` rubric
+separate from `files-only-v1` and `micro-v1`. It rejects mixed profiles in
+configurations and reports. The pilot ran each condition once, too little
+evidence to rank models or skills.
 
 ## Fixed assignment
 
@@ -53,12 +52,18 @@ can inspect screenshots returned by tools as native provider image inputs.
 
 Gemini `countTokens` receives the actual outgoing `generateContentRequest`,
 including system instructions, tools, images and replayed thought signatures.
-Counts are not inferred from duplicated internal message representations.
-Reservations use configured rates and maximum output before dispatch; when a turn's full `max_output_tokens` reservation would exceed the remaining per-run monetary cap, the runner clamps `max_output_tokens` for that call down to the affordable output budget (when at least 1,024 tokens remain affordable) before stopping with `monetary_limit`. Context,
-cumulative-token, monetary, output-truncation, provider, preflight and tool
-failures have distinct statuses. Unknown billing remains reserved; requests
-are never automatically retried. `submit` freezes all file/tool actions and
-ends generation. Normal model completion also ends generation.
+Before each request, the runner reserves the estimated input cost and the
+maximum output cost at the configured rates. If the remaining budget cannot
+cover `max_output_tokens`, the runner lowers the limit to what the run can
+afford. The minimum for this adjustment is 1,024 tokens or the configured
+limit, whichever is smaller. Below that minimum, the runner stops with
+`monetary_limit`.
+
+The runner records separate statuses for context limits, cumulative token
+limits, cost limits, truncated outputs, provider errors, preflight errors and
+tool errors. It keeps reservations for unknown charges and never retries
+requests automatically. Normal completion ends generation. Calling `submit`
+also ends generation and freezes all file and tool actions.
 
 ## Acceptance rubric
 
@@ -81,7 +86,7 @@ Final evaluation starts from a fresh Playground installed from the exact
 synthetic form values, verifies storage and invalid requests, and edits the
 headline, image and CTA through the WordPress visual editor's native controls.
 It clicks Save, reloads the editor, then checks the published page. Native
-block validity is checked using WordPress's editor parser, not just PHP parsing.
+block validation uses the WordPress editor's parser.
 The handover uses the heading's editable text, the image Replace control, and
 the button's text/link controls. It never edits the database directly.
 
@@ -91,11 +96,11 @@ Responsive checks include 360, 390, 768 and 1280 pixel widths. Resource budgets
 are 1 MB theme source and 45 frontend requests; this is not a production hosting
 performance measurement. No pixel-similarity score substitutes for behavior.
 
-Three outcomes are always distinct:
+The report records three outcomes.
 
-- **Artifact pass:** all critical acceptance checks pass.
-- **Execution completion:** the agent submitted or finished normally.
-- **Delivery success:** artifact pass and execution completion.
+- An **artifact pass** requires every critical check to pass.
+- **Execution completion** means the agent submitted or finished normally.
+- **Delivery success** requires both.
 
 A useful artifact from an interrupted run can pass acceptance without becoming
 a successful delivery. Failures retain their cost and evidence.
@@ -162,14 +167,14 @@ Missing or expired prior CI history blocks paid calls until reconciled. The
 ledger is uploaded even after failure, with 90-day retention; archive it before
 expiry. CI and independent local machines do not share a transactional database:
 transfer/merge the latest ledger before changing execution hosts, and do not run
-paid rounds simultaneously on separate hosts. This milestone retains WP 6.9,
-PHP 8.3 and Playground 3.1.52; newer WP-Bench API scenarios are not imported.
+paid rounds simultaneously on separate hosts. See the [installation guide](README.md#install-and-validate)
+for current runtime pins. This benchmark excludes newer WP-Bench API scenarios.
 
 ## Five-category roadmap
 
 | Category | Practical scenario |
 | --- | --- |
-| Themes | Agency landing page — implemented first |
+| Themes | Agency landing page, implemented |
 | Plugins | Complete plugin configuration, permissions and frontend workflow |
 | Fixes | Diagnose and repair a seeded site regression without breaking other journeys |
 | Performance | Optimize a seeded site with repeatable before/after behavior and measurements |

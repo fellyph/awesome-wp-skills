@@ -53,6 +53,15 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             matching_catalogs([document(), document().replace("owner/repo", "other/repo"), document()])
 
+    def test_translation_can_reorder_skills_but_cannot_repeat_one(self):
+        first = f"- [One]({URL})"
+        second = f"- [Two]({URL.replace('example', 'another')})"
+        english = document(f"{first}\n{second}")
+        reordered = document(f"{second}\n{first}")
+        self.assertEqual(matching_catalogs([english, reordered, english]), catalog_entries(english))
+        with self.assertRaisesRegex(ValidationError, "Duplicate"):
+            matching_catalogs([english, document(f"{second}\n{first}\n{first}"), english])
+
     def test_translation_links_outside_catalog_must_match(self):
         english = document() + "\n| [MCP](https://example.org/mcp) |\n\n![Badge](https://example.org/badge.svg)\n"
         translated = english.replace("https://example.org/mcp", "https://example.org/mcp-es")
@@ -66,6 +75,14 @@ class CatalogTests(unittest.TestCase):
         translated = english.replace("--skill example", "--skill exemplo")
         with self.assertRaisesRegex(ValidationError, "README.pt-BR.md: code examples"):
             matching_catalogs([english, english, translated])
+
+    def test_examples_keep_their_order_and_ignore_links_inside_code(self):
+        example = "    [Example](https://example.org/indented)\n\n"
+        fenced = "```md\n[Example](https://example.org/fenced)\n```\n"
+        english = document() + "\n" + example + fenced
+        for changed in (fenced + "\n" + example, example.replace("indented", "changed") + fenced):
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValidationError, "code examples"):
+                matching_catalogs([english, document() + "\n" + changed, english])
 
 
 class SourceTests(unittest.TestCase):
@@ -126,7 +143,9 @@ class GitHubApiTests(unittest.TestCase):
         github_api.cache_clear()
 
     def http_error(self, code):
-        return HTTPError("https://api.github.com/x", code, "error", {}, None)
+        error = HTTPError("https://api.github.com/x", code, "error", {}, None)
+        self.addCleanup(error.close)
+        return error
 
     def test_transient_errors_are_retried(self):
         responses = [self.http_error(503), io.BytesIO(b'{"ok": true}')]

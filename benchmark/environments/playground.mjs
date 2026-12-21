@@ -3,8 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { runCLI } from '@wp-playground/cli';
 import { validateBlueprint } from '@wp-playground/blueprints';
-import { chromium } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { chromium } from 'playwright-core';
+import { axeViolations } from './accessibility.mjs';
 
 const [requestPath, resultPath] = process.argv.slice(2);
 const request = JSON.parse(await fs.readFile(requestPath, 'utf8'));
@@ -75,10 +75,10 @@ echo "\\nBENCHMARK_RESULT:".json_encode(['checks'=>$checks,'measurements'=>(obje
       await page.goto(`${instance.serverUrl}/bench-preview.php`, {waitUntil: 'networkidle'});
       await page.screenshot({path: path.join(path.dirname(resultPath), 'screenshot-desktop.png'), fullPage: true});
       phase = 'browser-infrastructure';
-      const axe = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+      const violations = await axeViolations(page);
       phase = 'candidate';
-      output.checks.axe = axe.violations.length === 0;
-      output.measurements.axe_violations = axe.violations.map(({id, impact, nodes}) => ({id, impact, targets: nodes.map(n=>n.target)}));
+      output.checks.axe = violations.length === 0;
+      output.measurements.axe_violations = violations;
       output.checks.keyboard = false;
       output.checks.semantics = false;
       try {

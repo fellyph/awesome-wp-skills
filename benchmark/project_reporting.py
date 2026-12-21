@@ -1,7 +1,6 @@
 """Inspectable delivery reports and a separate, blinded human review pack."""
 import difflib
 import html
-import json
 import secrets
 import shutil
 from pathlib import Path

@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {ZipFilesystem} from '@wp-playground/storage';
-import AxeBuilder from '@axe-core/playwright';
+import { axeViolations } from './accessibility.mjs';
 import {ProjectRuntime} from './project-runtime.mjs';
 const [requestPath,resultPath]=process.argv.slice(2);
 const {task,files,bundle}=JSON.parse(await fs.readFile(requestPath,'utf8'));
@@ -61,9 +61,13 @@ try {
   });
   await page.goto(runtime.url,{waitUntil:'networkidle'});
   await check('axe',async()=>{
-    const results=[];
-    for(const width of [1280,390]){await page.setViewportSize({width,height:900});results.push(...(await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations);}
-    out.measurements.axe_violations=results.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));return results.length===0;
+    const violations = [];
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({width, height: 900});
+      violations.push(...await axeViolations(page));
+    }
+    out.measurements.axe_violations = violations;
+    return violations.length === 0;
   });
   await check('responsive',async()=>{
     for(const width of [360,390,768,1280]){

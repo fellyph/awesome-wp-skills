@@ -82,10 +82,12 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(state['status'],'token_preflight_error');self.assertEqual(state['calls'],[]);self.assertTrue(state['cost_complete'])
 
     def test_package_reproducibility_and_private_files_excluded(self):
+        blueprint = copy.deepcopy(self.task['blueprint'])
         with tempfile.TemporaryDirectory() as folder:
             a=package(self.task,self.task['reference'],Path(folder)/'a').read_bytes()
             b=package(self.task,self.task['reference'],Path(folder)/'b').read_bytes()
             self.assertEqual(a,b)
+            self.assertEqual(self.task['blueprint'], blueprint)
             with zipfile.ZipFile(Path(folder)/'a/theme.zip') as z:
                 self.assertEqual(set(z.namelist()),{'benchmark-fixture/'+n for n in self.task['reference']})
             with self.assertRaises(ValueError):package(self.task,{'../escape':'bad'},folder)

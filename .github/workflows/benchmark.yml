@@ -56,7 +56,7 @@ jobs:
           python-version: '3.12.10'
       - run: npm ci --ignore-scripts
       - if: matrix.category == 'accessibility'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright-core install --only-shell --with-deps chromium
       - name: Validate good and bad solutions in real WordPress
         env:
           CATEGORY: ${{ matrix.category }}
@@ -111,7 +111,7 @@ jobs:
         with:
           python-version: '3.12.10'
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright-core install --only-shell --with-deps chromium
       - run: python -m benchmark sync-skills
       - run: python -m benchmark validate --config benchmark/configs/landing-page.json
       - run: python -m benchmark verify-project-tools --output results/landing-audit

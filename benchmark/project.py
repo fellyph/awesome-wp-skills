@@ -46,7 +46,7 @@ def package(task, files, output):
     safe_files(files)
     root = task_root(task)
     theme = zip_bytes({'benchmark-fixture/' + k: v for k, v in files.items()})
-    blueprint = json.loads(json.dumps(task['blueprint']))
+    blueprint = task['blueprint'].copy()
     blueprint['steps'] = [
         {'step': 'mkdir', 'path': '/wordpress/wp-content/mu-plugins'},
         {'step': 'writeFile', 'path': '/wordpress/wp-content/mu-plugins/benchmark-contact.php',

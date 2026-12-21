@@ -1,17 +1,14 @@
 # Design-to-WordPress workflow: skills, MCP, and quality control
 
-This guide documents a reproducible workflow from a visual reference to a validated WordPress theme. It was created for [issue #5](https://github.com/fellyph/awesome-wp-skills/issues/5) to complement the catalog's [suggested combinations](README.md#suggested-combinations) with concrete architectural decisions, verification steps, and observed limits.
+Use a visual reference to build a WordPress block theme, then check whether an editor can change the headline, image, and call to action without touching code. This walkthrough expands on the catalog's [suggested combinations](README.md#suggested-combinations) in response to [issue #5](https://github.com/fellyph/awesome-wp-skills/issues/5).
 
-## Community reports vs. repository-tested workflow
+## What the repository tests
 
-This document separates two levels of evidence:
+The [agency landing-page benchmark](benchmark/LANDING-PAGE.md) tests the theme in WordPress Playground. It checks browser behavior, accessibility, and edits in the WordPress block editor. It uses the `wordpress-project-v2` profile and the `agency-landing-page` v1.0.0 task. The project reviewed primary documentation and local MCP tool definitions on October 8, 2026.
 
-- **Community-reported workflows (not executed as an end-to-end bundle by this project):** In comments on the maintainer's post, Alexander Rodrigues Silva described combining Canva, Google Stitch, and Google Antigravity via MCP; Guga described building a hybrid theme with visual layout review; Gabriel Pacheco highlighted the need for quality control in WordPress agent workflows; Rafael M. Ehlers requested a step-by-step process guide; and Gustavo Mathias asked how the theme developer's role changes when agents generate layouts.
-- **Repository-tested workflow (verified in this repository):** Primary documentation and local MCP tool schemas were inspected on **October 8, 2026**, and the implementation, browser inspection, editor-handover, accessibility, and runtime checks below are grounded in the repository's reproducible [agency landing-page benchmark](benchmark/LANDING-PAGE.md) (`wordpress-project-v2` / `agency-landing-page` v1.0.0) running on WordPress Playground.
+The project has not tested the full tool combinations readers described on the maintainer's post. Alexander Rodrigues Silva described combining Canva, Google Stitch, and Google Antigravity via MCP. Guga described a hybrid theme with a visual layout review. Gabriel Pacheco stressed the need for quality control, Rafael M. Ehlers requested a walkthrough, and Gustavo Mathias asked how agents change a theme developer's role.
 
-## 1. Tools, official sources, and layer boundaries
-
-An effective workflow separates the **agent client**, **MCP servers**, and **agent skills**. They are not interchangeable:
+## 1. Tools and access requirements
 
 | Layer | Role in the workflow | Examples and official sources | Access requirements and limitations |
 | --- | --- | --- | --- |
@@ -20,9 +17,7 @@ An effective workflow separates the **agent client**, **MCP servers**, and **age
 | **Browser & WordPress MCP / CLI** | Run the WordPress site, exercise the visual editor and frontend in a real browser, and capture runtime traces. | [WordPress Playground CLI](https://wordpress.github.io/wordpress-playground/developers/local-development/wp-playground-cli/), [Playwright MCP](https://github.com/microsoft/playwright-mcp), [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp), [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter) | Require Node.js and Chromium/Chrome. Playground runs PHP in WebAssembly with SQLite (`PHP WASM / SQLite`). WordPress MCP Adapter requires WordPress 6.9+ and PHP 7.4+. |
 | **Agent skills (`SKILL.md`)** | Provide task-specific instructions, architectural constraints, and checklists inside the prompt context. | [wp-block-themes](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-block-themes/SKILL.md), [wp-patterns](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-patterns/SKILL.md), [Impeccable](https://github.com/pbakaus/impeccable), [Frontend Design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md), [Accessibility](https://github.com/addyosmani/web-quality-skills/blob/main/skills/accessibility/SKILL.md), [a11y-debugging](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/skills/a11y-debugging/SKILL.md), [wp-performance](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-performance/SKILL.md) | Markdown instructions only; skills do not grant browser or site access unless paired with CLI or MCP tools. |
 
-### Case study inspection: Stitch, Canva, and Antigravity via MCP
-
-Inspecting the primary documentation and MCP tool definitions clarifies what each integration actually does:
+### Stitch, Canva, and Antigravity via MCP
 
 1. **Google Stitch + Antigravity MCP:** [Stitch](https://stitch.withgoogle.com/) is an experimental Google Labs UI design tool that generates and refines mobile/desktop screens and design systems from text prompts or `DESIGN.md` specifications. When connected to [Google Antigravity](https://antigravity.google/docs/mcp) as an MCP server, it exposes project and screen tools:
    - Project & system tools: `create_project`, `list_projects`, `get_project`, `upload_design_md`, `create_design_system_from_design_md`, `create_design_system`, `update_design_system`, `apply_design_system`, `list_design_systems`.
@@ -32,7 +27,7 @@ Inspecting the primary documentation and MCP tool definitions clarifies what eac
 
 ## 2. Architectural decisions: theme type, editability, and plugin boundaries
 
-Before prompting an agent to write code, the developer must define three boundaries. Leaving these implicit is the most common cause of fragile agent output.
+Before the agent writes code, decide which theme type to use, what editors can change, and which functions belong in a plugin.
 
 ### Block theme vs. hybrid theme
 
@@ -60,7 +55,7 @@ A visually faithful screenshot is not sufficient if a content editor cannot upda
 
 ## 3. Minimal reproducible example
 
-This walkthrough uses the repository's CC0/GPL-2.0 **Northline agency landing-page** fixture so every step can be reproduced locally without paid external design seats.
+The Northline example runs locally without a paid design account. The artwork and copy use CC0. The theme code uses GPL-2.0-or-later.
 
 ### Step 1: Prepare the design inputs and tokens
 
@@ -78,11 +73,11 @@ Install dependencies and fetch the locked skills from the repository root:
 
 ```sh
 npm ci --ignore-scripts
-npx playwright install chromium
+npx playwright-core install --only-shell chromium
 python3 -m benchmark sync-skills
 ```
 
-To install the same upstream skills in your own WordPress theme repository with the Skills CLI:
+For a separate theme project, you can install individual skills with the Skills CLI. The benchmark uses its own pinned copies.
 
 ```sh
 npx skills add WordPress/agent-skills --skill wp-block-themes
@@ -123,7 +118,7 @@ python3 -m benchmark run --config benchmark/configs/landing-page-mock.json --out
 
 ## 4. Quality control: responsiveness, accessibility, content editing, and browser behavior
 
-An agent-generated WordPress theme should pass four verification gates before human sign-off:
+Check the following before handing the theme to an editor.
 
 1. **Responsive behavior across viewports (`360px`, `390px`, `768px`, `1280px`):**
    - Confirm zero horizontal overflow (`document.documentElement.scrollWidth <= window.innerWidth`) at every width.
@@ -142,30 +137,29 @@ An agent-generated WordPress theme should pass four verification gates before hu
 
 ## 5. Visual screenshot feedback vs. runtime performance measurements
 
-Agent workflows often capture screenshots to critique a page. Keep **visual inspection** and **runtime performance measurement** strictly separate:
-
 | Dimension | Screenshot review (static image) | Runtime measurement (live site in browser) |
 | --- | --- | --- |
 | **What it can detect** | Visual hierarchy, alignment, spacing balance, broken image placeholders, text clipping, and obvious layout collisions at one frozen state. | Resource transfer size, request count, render-blocking CSS/JS, Largest Contentful Paint (LCP), Interaction to Next Paint (INP), Cumulative Layout Shift (CLS), and backend SQL query counts. |
 | **What it cannot prove** | Cannot measure loading speed, font swap shifts, scroll jank, JavaScript main-thread blocking, PHP/database bottlenecks, or keyboard focus traps. | Automated timing and resource metrics do not judge brand fit, aesthetic polish, or copy clarity. |
 | **Tools to use** | Multimodal preview screenshots (`screenshot-desktop.png`, `screenshot-mobile.png`) + blinded human visual review (`0–4` rubric). | [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) traces, Playwright network/timing inspection, and [wp-performance](https://github.com/WordPress/agent-skills/blob/trunk/skills/wp-performance/SKILL.md) / WP-CLI profiling. |
 
-### Recorded measurement conditions and results in this repository
+### What the benchmark measured
 
-- **Environment and conditions:** WordPress 6.9, PHP 8.3 (WebAssembly), SQLite, `@wp-playground/cli` 3.1.52, and headless Chromium via Playwright 1.63.0 / `axe-core` 4.13.0 on macOS (`arm64`) and Ubuntu 24.04 CI runners.
-- **Practical landing-page resource checks (`agency-landing-page` v1.0.0):** The acceptance harness enforces a theme source budget of `<= 1 MB`, `<= 45` total frontend HTTP requests, zero external asset requests, and zero HTTP `>= 400` responses. The reference solution and passing model snapshots ([`gpt-6-astra` `no-skill`](benchmark/results/gpt-6-astra/latest/README.md) and [`claude-fable-5-1` `no-skill`](benchmark/results/claude-fable-5-1/latest/README.md)) pass all asset and resource checks in ~41–51 seconds of full browser + editor evaluation.
-- **Diagnostic backend performance checks (`files-only-v1`):** For backend bottlenecks (N+1 queries, metadata priming, cache invalidation), the runner discards a warmup request and records SQL query counts plus cold/warm execution durations in the same job. Because WordPress Playground runs PHP in WebAssembly over SQLite, query budgets and behavioral assertions determine pass/fail—**Playground timings are not production native PHP/MySQL hosting benchmarks.**
+The original runs used WordPress 6.9, PHP 8.3 in WebAssembly, SQLite, `@wp-playground/cli` 3.1.52, headless Chromium, Playwright 1.63.0, and `axe-core` 4.13.0. The test environments were macOS on Arm64 and Ubuntu 24.04 in CI.
 
-## 6. Conversion optimization suggestions are hypotheses
+For `agency-landing-page` v1.0.0, the benchmark allows up to 1 MB of theme source and 45 frontend requests. It blocks external requests and checks that images load and have alternative text. The [GPT-6 Astra baseline](benchmark/results/gpt-6-astra/latest/README.md) used 20,231 bytes of theme source. The [Claude Fable 5.1 baseline](benchmark/results/claude-fable-5-1/latest/README.md) used 26,778 bytes. Each made eight frontend requests and passed the asset and resource checks. The browser and editor evaluations took 42.2 and 40.2 seconds, respectively.
 
-When a design skill (`Impeccable`, `Frontend Design`, `Web Design Guidelines`) or a multimodal model reviews a screenshot and suggests moving a CTA above the fold, increasing button contrast, shortening a form, or rewriting social proof copy, treat those recommendations as **conversion rate optimization (CRO) hypotheses to validate**, never as proven conversion gains:
+The `files-only-v1` performance tasks test repeated queries, metadata priming, and cache invalidation. The runner discards a warmup request, then records SQL query counts and cold and warm timings in the same job. Query budgets and behavior determine the score. Playground timings cannot predict production performance on native PHP and MySQL.
 
-- A screenshot review or heuristic checklist cannot measure user intent, traffic quality, or actual form-completion rates.
-- Before claiming a conversion improvement, instrument the live WordPress site (for example, tracking `#contact` anchor activations and successful form submissions) and validate the change against baseline traffic with real users.
+## 6. Test conversion ideas with visitors
+
+A screenshot review by Impeccable, Frontend Design, Web Design Guidelines, or a multimodal model may suggest moving the call to action, changing its contrast, shortening the form, or revising testimonials. A screenshot cannot measure visitor intent, traffic quality, or form completions.
+
+Track clicks on the `#contact` link and successful submissions on the live site. Compare the change with baseline traffic before claiming a conversion gain.
 
 ## 7. Manual adjustments, observed consumption, and workflow limits
 
-Across the repository's live exploratory runs ([`benchmark/results/README.md`](benchmark/results/README.md)), combining models, skills, and browser preview tools surfaced concrete operational limits where human developer intervention remains essential:
+The [published pilot runs](benchmark/results/README.md) show how spending limits and browser checks affected each delivery.
 
 | Model and condition (`agency-landing-page`) | Tokens / API calls | Known cost (USD) | Automated score | Outcome and required manual intervention |
 | --- | --- | ---: | ---: | --- |
@@ -176,9 +170,9 @@ Across the repository's live exploratory runs ([`benchmark/results/README.md`](b
 | `claude-fable-5-1` (`wp-block-themes`) | 85,286 / 5 | $1.443540 | 70.0 | Stopped at `monetary_limit` before completing Gutenberg editor-handover and CTA requirements; requires manual template/pattern completion. |
 | `claude-fable-5-1` (`frontend-design`) | 117,191 / 7 | $1.761150 | 70.0 | Stopped at `monetary_limit` with incomplete editor-handover and CTA wiring. |
 
-### Summary of developer responsibilities
+### Before delivery
 
-1. **Budget and context management:** Multimodal turns that replay reference images, preview screenshots, and lengthy `SKILL.md` references consume 85,000–745,000 tokens per run. Developers must scope prompts tightly and set explicit per-run and per-model cost ceilings (`USD 5.40–6.00` per run under the repository's `USD 20.00` per-model allowance).
-2. **Block grammar and editor recovery fixes:** Even when a frontend screenshot looks polished, developers must inspect `patterns/*.php` and `templates/*.html` in the Gutenberg editor to eliminate block serialization mismatches and hard-coded non-editable markup.
-3. **Interactive timing and accessibility edge cases:** CSS `scroll-behavior: smooth`, decorative glyphs inside interactive labels, and custom mobile menu toggles require manual verification with keyboard navigation and assistive technology.
-4. **Final editorial and visual sign-off:** Automated checks verify structural contracts; human reviewers remain responsible for brand fidelity, typography/spacing nuance, copy accuracy, and production deployment.
+- Set spending limits before sending images or long skill references. The six runs above used 85,286 to 745,863 tokens. The pilot configurations cap spending at USD 5.40 or USD 6 per run and USD 20 per model.
+- Open the theme in the block editor. Check `patterns/*.php` and `templates/*.html` for invalid blocks or text that editors cannot change.
+- Test keyboard navigation and assistive technology with smooth scrolling, decorative symbols in links, and custom mobile menus.
+- Have a reviewer check the design against the brief, including typography, spacing, and copy. A developer still needs to approve deployment.

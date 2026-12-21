@@ -1,4 +1,4 @@
-"""The versioned public tool surface for WordPress projects."""
+"""Public tools for the WordPress project benchmark."""
 import time
 from benchmark.adapters import Workspace, tool, TOOLS
 from benchmark.project import Preview
@@ -16,7 +16,7 @@ PROJECT_TOOLS = [t for t in TOOLS if t['function']['name'] != 'read_file'] + [
 class ProjectWorkspace(Workspace):
     def __init__(self, task, skill, limits):
         super().__init__(task['initial'], skill['files'] if skill else None)
-        self.task, self.limits = task, limits
+        self.task = task
         self.preview = None
         self.submitted = False
         self.iterations = 0

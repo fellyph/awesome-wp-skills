@@ -4,9 +4,7 @@
 
 [![Validate repository](https://github.com/fellyph/awesome-wp-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/fellyph/awesome-wp-skills/actions/workflows/validate.yml)
 
-Uma seleção de skills para agentes e integrações MCP para quem desenvolve com WordPress. Temas, plugins, blocos, acessibilidade, desempenho, design, testes e construtores de sites em um só lugar.
-
-Um bom desenvolvimento com WordPress aproveita todo o ecossistema da web. Esta lista reúne tanto conhecimentos específicos de WordPress quanto ferramentas gerais com aplicação prática no WordPress.
+Encontre skills para agentes e integrações MCP para temas, plugins, blocos e construtores de sites WordPress. O catálogo também inclui ferramentas de design, acessibilidade, desempenho e testes que você pode usar em projetos WordPress.
 
 ## Conteúdo
 
@@ -153,7 +151,7 @@ Os itens abaixo dão acesso a ferramentas. Alguns são executados localmente, ou
 
 ## Combinações sugeridas
 
-Estas combinações são pontos de partida, não pacotes testados. Selecione as ferramentas conforme o trabalho. Para conferir um passo a passo da referência visual até um tema WordPress validado — cobrindo skills, limites de MCP, entrega para edição e controle de qualidade —, consulte o [guia de fluxo de design para WordPress](DESIGN-WORKFLOW.md).
+Ainda não testamos essas ferramentas em conjunto. O [guia de fluxo de design para WordPress](DESIGN-WORKFLOW.md) mostra como usar skills e ferramentas MCP para criar um tema com base em uma referência visual e verificar se os editores conseguem atualizá-lo.
 
 | Objetivo | Experimente combinar |
 | --- | --- |
@@ -169,7 +167,9 @@ Estas combinações são pontos de partida, não pacotes testados. Selecione as 
 
 ## Benchmark de modelos e skills
 
-O [framework de benchmark](benchmark/README.md) compara skills individuais e modelos nas categorias de temas, plugins, correções, performance e acessibilidade usando WordPress Playground no CI. Inclui adaptadores para APIs nativas e OpenRouter, limite de orçamento de US$ 20 por modelo e relatórios reproduzíveis. O primeiro [cenário prático](benchmark/LANDING-PAGE.md) entrega uma landing page de agência editável, com referência visual fixa, testes de edição, screenshots e avaliação visual humana sem identificar o modelo ou a skill. Os [snapshots publicados](benchmark/results/) mantêm o último resultado seguro de cada modelo, enquanto a saída bruta do benchmark permanece local e ignorada.
+O [benchmark](benchmark/README.md) compara o mesmo modelo com e sem uma skill. A integração contínua executa testes de temas, plugins, correções de erros, desempenho e acessibilidade no WordPress Playground. O benchmark aceita APIs nativas e OpenRouter, limita os gastos a US$ 20 por modelo e gera relatórios reproduzíveis.
+
+A [tarefa da página de destino](benchmark/LANDING-PAGE.md) pede a criação de um site editável para uma agência com base em uma referência visual fixa. O benchmark testa as edições no WordPress e entrega aos revisores capturas de tela sem os nomes do modelo e da skill. Os [resultados publicados](benchmark/results/) incluem apenas o resultado mais recente de cada modelo sem dados privados. O Git ignora os dados brutos.
 
 ## Como contribuir
 
