@@ -1,29 +1,31 @@
 # WordPress model and skill benchmark
 
-The primary practical scenario is now the [editable agency landing-page benchmark](LANDING-PAGE.md). Start there for complete client deliverables, screenshots, editor handover, shared budgets and human visual review. The 15 tasks documented below remain diagnostic tests on the `files-only-v1` profile.
+The [benchmark](https://github.com/fellyph/awesome-wp-skills/issues/4) compares each model with and without one eligible skill. The agent edits files outside WordPress. Each evaluation runs in a fresh Playground instance.
 
-Published model evidence lives in [results/](results/). It keeps the latest safe snapshot for each model; raw output directories remain ignored because their manifests contain hidden reference material.
+Use the [agency landing-page benchmark](LANDING-PAGE.md) to test whether a model can deliver an editable block theme. The 15 diagnostic tasks below test individual requirements across five categories on the `files-only-v1` profile.
 
-A reproducible benchmark for [issue #4](https://github.com/fellyph/awesome-wp-skills/issues/4). It compares each model without a skill against that same model with one eligible skill. WordPress artifacts run in a fresh Playground instance; the model agent runs outside WordPress.
+[Published results](results/) include the latest sanitized snapshot for each model. Raw manifests contain hidden reference material and stay out of Git.
 
-The implementation includes 15 focused tasks in five categories, six pinned skill sources, native provider adapters, an optional OpenRouter route, simulated CI runs, cost checkpoints and Markdown/JSON/CSV reports. **Bundled configurations use simulated models. Their results test the benchmark, not the quality of real models or skills.**
+**Check the configuration before running.** The pilot, smoke and full diagnostic rounds use simulated models to test the benchmark. Some committed configurations use paid APIs and require `--live`.
 
 ## Install and validate
 
-Use Python 3.12+ and Node.js 22.16.0. CI pins Python 3.12.10 and Node.js 22.16.0 on Ubuntu 24.04. No Python packages are required by the benchmark itself.
+Run these commands at the repository root with Python 3.12 or later. The benchmark uses the Python standard library. CI pins Python 3.12.10 and Node.js 22.16.0 on Ubuntu 24.04. Several Playground packages require Node.js 24.18.0 and npm 11.16.0 or later in their package metadata. Expect engine warnings with the CI versions.
 
 ```sh
 npm ci --ignore-scripts
-npx playwright install chromium
+npx playwright-core install --only-shell chromium
 python3 -m benchmark sync-skills
 python3 -m benchmark validate
 python3 -m unittest discover -s benchmark/tests -v
 python3 -m benchmark verify-fixtures --output results/fixtures
 ```
 
-On Linux CI, install Chromium system dependencies with `npx playwright install --with-deps chromium`. Playground downloads its WordPress/PHP resources on first use. WordPress 6.9, PHP 8.3, Playground 3.1.52, Playwright 1.63.0 and axe 4.13.0 are fixed in the Blueprints and npm lockfile. The PHP patch/build is the one bundled with the locked runtime.
+Linux CI runs `npx playwright-core install --only-shell --with-deps chromium` to install the headless browser and its system libraries. The benchmark drives Chromium through Playwright Core. Playground downloads the WordPress and PHP resources on first use.
 
-`sync-skills` downloads only the resources listed in [skills.lock.json](skills.lock.json), verifies every file hash, and keeps them in an ignored cache. Revisions are immutable upstream commits. Existing local `benchmark/skills/` experiments are not read or modified by the runner. To change a skill, explicitly review and update the lock's commit, resource URLs, individual hashes and aggregate hash together.
+The Blueprints pin WordPress 6.9 and PHP 8.3. The [npm lockfile](../package-lock.json) pins Playground 3.1.56, Playwright Core 1.66.0 and axe 4.13.0. Playground supplies the PHP build.
+
+`sync-skills` verifies and caches the six skill snapshots pinned in [skills.lock.json](skills.lock.json). It downloads only missing or changed files. The runner ignores local experiments under `benchmark/skills/`. When updating a skill, review its upstream commit, resource URLs, file hashes and aggregate hash together.
 
 ## Run the simulated pilot
 
@@ -33,13 +35,13 @@ python3 -m benchmark run --config benchmark/configs/pilot.json --output results/
 python3 -m benchmark report results/pilot
 ```
 
-The pilot has two correction tasks, two simulated model behaviors, no skill or one of two eligible skills, and three repetitions: **36 executions**. The reference mock copies a known correct solution; the initial mock leaves the faulty project unchanged. Neither calls an API or pretends to reason with a skill.
+The pilot runs two simulated models on two bug fixes. Each model attempts each fix three times without a skill and three times with each of two eligible skills. That gives **36 executions**. One model copies the reference solution. The other returns the faulty starter files. Neither calls an API or interprets the skill.
 
-[smoke.json](configs/smoke.json) exercises all five categories in 26 runs. [full.json](configs/full.json) expands to all 15 tasks. `plan` prints the exact matrix before execution. Commands must run from the repository root.
+[smoke.json](configs/smoke.json) exercises all five categories in 26 runs. [full.json](configs/full.json) expands to all 15 tasks. `plan` prints the exact matrix before execution.
 
 ## Native APIs and OpenRouter
 
-Every adapter exposes the same four tools: list files, read a file, write a project file, and delete a project file. The selected `SKILL.md` is loaded into the initial prompt; its references can be read through the same file interface. All conversation state and project contents start fresh for each execution.
+For diagnostic tasks, every adapter lets the model list and read files and write or delete project files. The runner adds the selected `SKILL.md` to the initial prompt. The model can read its references with the same tools. All conversation state and project contents start fresh for each execution.
 
 | Adapter | Model family | Credential environment variable | Wire API |
 | --- | --- | --- | --- |
@@ -54,15 +56,20 @@ Copy [models.direct.example.json](configs/models.direct.example.json) or [models
 
 For OpenRouter, select an explicit provider slug; provider fallback is disabled. Use `budget_group` to give direct and routed configurations of the same model a shared USD 20 allowance. Model IDs must be unique within a round. Native and routed results remain separate rows.
 
-Set credentials in your shell or GitHub Actions secrets. They never belong in model JSON. Then prepare a configuration; this command does not make API calls:
+Set credentials in your shell or GitHub Actions secrets. Keep them out of model JSON. Prepare the configuration and review the plan before making paid calls.
 
 ```sh
 python3 -m benchmark prepare-live --category all --models benchmark/configs/models.local.json --budget 100 --output benchmark/configs/pilot.local.json
 python3 -m benchmark plan --config benchmark/configs/pilot.local.json
+```
+
+Only the following command makes paid calls.
+
+```sh
 python3 -m benchmark run --config benchmark/configs/pilot.local.json --output results/live-pilot --live
 ```
 
-Use `--category all` to share the USD 20 per-model allowance across all five categories in one campaign. Use `--category themes`, `plugins`, `fixes`, `performance` or `accessibility` to select a category round with its three tasks. Budgets belong to the output directory, not the provider account: use the single `all` campaign and resume it to keep the total allowance across categories. Starting a new directory establishes a separate budget. The smaller 36-run simulated pilot remains a separate configuration.
+Use `--category all` to run all five categories, or select `themes`, `plugins`, `fixes`, `performance` or `accessibility` for three tasks in one category. The [shared budget ledger](LANDING-PAGE.md#validation-and-running) tracks the USD 20 model allowance across output directories. A new directory does not reset that allowance. Resume an unchanged round in its original directory.
 
 The USD 100 round budget permits up to USD 20 for each of five distinct models; it is a ceiling, not a spending target. The configuration also limits each execution to USD 1, 300 seconds, 16 API calls and 250,000 cumulative tokens by default. These limits include the skill prompt and all tool iterations. An exhausted model is skipped while other models with remaining budget can continue. Configuration validation rejects per-model limits above USD 20.
 
@@ -113,11 +120,11 @@ Each output directory contains:
 - `summary.json`, `summary.csv`, `report.md`: per-task/model/skill comparisons against the paired no-skill baseline.
 - `round-status.json`: completion, exhausted budgets or uncertain billing.
 
-Rerun the identical command with the same output directory to resume. Completed executions are never generated again. A stopped evaluation can resume from the saved model output. A changed task, skill, code, lockfile or configuration requires a new directory. Environment drift is rejected on resume; individual runner metadata remains in results.
+Repeat the command in the same output directory to resume. The runner reuses completed executions and can restart an interrupted evaluation using the saved model output. Use a new directory if the task, skill, code, lockfile, configuration or checked environment values change.
 
-An interrupted provider request may have incurred a charge. The runner preserves pending/uncertain requests and does not retry paid generation automatically. Resolve its billing evidence before further paid work; there is no automatic reconciliation with provider invoices. Keep the old artifact intact if a new experiment is needed. This intentionally prioritizes cost accountability over filling every cell.
+An interrupted provider request may still incur a charge. The runner keeps the reservation and does not retry the request. Reconcile the checkpoint with the provider's billing records before making more paid calls. Preserve the original artifacts.
 
-Quality denominators exclude infrastructure/provider errors, while failed solutions and exhausted in-progress generations remain visible. Known costs include failed attempts. No successes means cost per success is `N/A`; missing telemetry is never zero. Compare skills on shared tasks and inspect paired repetition counts. Three repetitions support a pilot, not strong statistical conclusions. There is no global winner across categories.
+Quality scores exclude infrastructure and provider errors. Reports still show failed solutions, interrupted generations and known costs for failed attempts. Missing telemetry stays unknown. Cost per success is `N/A` when no execution succeeds. Compare skills on shared tasks and check how many repetitions have a matching baseline. Three repetitions are too few to establish a general ranking.
 
 ### Publish the latest result for a model
 

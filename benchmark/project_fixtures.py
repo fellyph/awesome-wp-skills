@@ -1,5 +1,4 @@
 """Assertion audits inspired by WP-Bench: reference plus targeted broken artifacts."""
-import copy
 import re
 from benchmark.core import atomic_json, load_tasks
 from benchmark.environments import evaluate
@@ -12,7 +11,7 @@ def variants(task):
     for name,criterion in [('static-html','blocks'),('broken-cta','cta'),('invalid-blocks','blocks'),
                            ('inaccessible-navigation','mobile_navigation'),('horizontal-overflow','responsive'),
                            ('missing-assets','assets'),('failed-form','form')]:
-        files=copy.deepcopy(reference)
+        files=reference.copy()
         content=files['patterns/landing.php']
         if name=='static-html': files['patterns/landing.php']=re.sub(r'<!--.*?-->','',content,flags=re.S)
         elif name=='broken-cta':files['patterns/landing.php']=content.replace('href="#contact"','href="#missing-contact"')
@@ -47,6 +46,7 @@ def verify_tools(output):
     try:
         snapshot=preview.call('preview',{},task['reference'])
         assert 'Good ideas deserve' in snapshot['dom']
+        assert 'Independent minds. Lasting impact.' in snapshot['dom']
         assert base64.b64decode(snapshot['image']['data']).startswith(b'\x89PNG')
         for action,args in [('viewport',{'value':'mobile'}),('scroll',{'value':'400'}),('key',{'value':'Tab'}),('navigate',{'target':'/'})]:
             value=preview.call('browser',{'action':action,**args},task['reference'])
@@ -55,10 +55,14 @@ def verify_tools(output):
         except ValueError:pass
         else:raise AssertionError('External navigation was not rejected')
         checks=preview.call('public_checks',{},task['reference'])
-        assert checks['activation']['active'] and not checks['blocks']['invalid']
+        assert checks['activation']['active'] and not checks['blocks']['invalid'] and checks['axe'] == []
         assert 'editable' not in checks and 'checks' not in checks
-        changed=copy.deepcopy(task['reference']);changed['patterns/landing.php']=changed['patterns/landing.php'].replace('Good ideas deserve a great home.','An updated public preview.')
-        assert 'An updated public preview.' in preview.call('preview',{},changed)['dom']
+        changed = task['reference'].copy()
+        del changed['parts/footer.html']
+        changed['patterns/landing.php'] = changed['patterns/landing.php'].replace('Good ideas deserve a great home.', 'An updated public preview.')
+        updated = preview.call('preview', {}, changed)['dom']
+        assert 'An updated public preview.' in updated
+        assert 'Independent minds. Lasting impact.' not in updated
         atomic_json(output/'tool-audit.json',{'passed':True,'checks':['native-image','dom','viewport','scroll','keyboard','same-origin','public-checks','source-resync']})
         print('Public Playground tool audit: OK',flush=True)
     finally:preview.close()

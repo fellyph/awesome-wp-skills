@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: '3.12.10'
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright-core install --only-shell --with-deps chromium
       - run: python -m benchmark sync-skills
       - name: Restore shared model allowance across CI rounds
         env:

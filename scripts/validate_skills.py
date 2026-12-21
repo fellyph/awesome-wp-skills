@@ -1,7 +1,6 @@
 """Check catalog parity and public GitHub Agent Skill sources without running them."""
 
 import base64
-from collections import Counter
 from functools import lru_cache
 import json
 import os
@@ -29,7 +28,10 @@ class ValidationError(ValueError):
 
 def catalog_entries(text):
     """Parse real Markdown list links, including reference links, inside markers."""
-    tokens = MarkdownIt().parse(text)
+    return _catalog_entries(MarkdownIt().parse(text))
+
+
+def _catalog_entries(tokens):
     starts = [i for i, t in enumerate(tokens) if t.type == "html_block" and t.content.strip() == START]
     ends = [i for i, t in enumerate(tokens) if t.type == "html_block" and t.content.strip() == END]
     if len(starts) != 1 or len(ends) != 1 or starts[0] >= ends[0]:
@@ -57,35 +59,35 @@ def catalog_entries(text):
     return entries
 
 
-def document_links(text):
-    """Every link and image destination in a document, except same-page heading anchors."""
+def parse_document(text):
+    """Extract skills, link destinations and ordered examples from one Markdown parse."""
+    tokens = MarkdownIt().parse(text)
     links = set()
-    for token in MarkdownIt().parse(text):
+    examples = []
+    for token in tokens:
+        if token.type in ("fence", "code_block"):
+            examples.append(token.content)
         for child in token.children or []:
             if child.type == "link_open":
                 links.add(child.attrGet("href"))
             elif child.type == "image":
                 links.add(child.attrGet("src"))
-    return {link for link in links if not link.startswith("#")}
-
-
-def code_blocks(text):
-    """Fenced and indented code examples, in document order."""
-    return [t.content for t in MarkdownIt().parse(text) if t.type in ("fence", "code_block")]
+    # Each edition translates its heading anchors.
+    return _catalog_entries(tokens), {link for link in links if not link.startswith("#")}, examples
 
 
 def matching_catalogs(documents):
     """Require the same catalog, links, and commands in every language edition."""
-    canonical = catalog_entries(documents[0])
-    links = document_links(documents[0])
-    examples = code_blocks(documents[0])
+    canonical, links, examples = parse_document(documents[0])
+    expected = set(canonical)
     for name, text in zip(READMES[1:], documents[1:]):
-        if Counter(catalog_entries(text)) != Counter(canonical):
+        entries, translated_links, translated_examples = parse_document(text)
+        if set(entries) != expected:
             raise ValidationError(f"{name}: skill names and URLs must match README.md")
-        drift = sorted(document_links(text) ^ links)
+        drift = sorted(translated_links ^ links)
         if drift:
             raise ValidationError(f"{name}: links must match README.md; differing: {', '.join(drift)}")
-        if code_blocks(text) != examples:
+        if translated_examples != examples:
             raise ValidationError(f"{name}: code examples must match README.md")
     return canonical
 

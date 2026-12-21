@@ -66,7 +66,7 @@ npm run benchmark:test
 python3 -m benchmark validate --config benchmark/configs/landing-page.json
 ```
 
-`sync-skills` downloads and hash-verifies locked resources. Browser checks additionally need `npx playwright install chromium` (use `--with-deps` on Linux when system dependencies are needed). Playground may download runtime resources on first use.
+`sync-skills` downloads and hash-verifies locked resources. Install headless Chromium with `npx playwright-core install --only-shell chromium` for browser checks. Add `--with-deps` on Linux to install system dependencies. Playground may download runtime resources on first use.
 
 Choose deeper checks according to the change:
 

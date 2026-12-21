@@ -4,9 +4,7 @@
 
 [![Validate repository](https://github.com/fellyph/awesome-wp-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/fellyph/awesome-wp-skills/actions/workflows/validate.yml)
 
-A curated collection of agent skills and MCP integrations for people building with WordPress. Themes, plugins, blocks, accessibility, performance, design, testing, and site builders—all in one place.
-
-Great WordPress development draws on the wider web ecosystem. This list includes both WordPress-specific expertise and general tools with a practical WordPress use case.
+Find agent skills and MCP integrations for WordPress themes, plugins, blocks, and site builders. The catalog also covers design, accessibility, performance, and testing tools you can use on WordPress projects.
 
 ## Contents
 
@@ -153,7 +151,7 @@ These entries provide tool access. Some run locally, some are WordPress plugins,
 
 ## Suggested combinations
 
-These are starting points, not tested bundles. Select tools for the work at hand. For a step-by-step walkthrough from visual reference to a validated WordPress theme—covering skills, MCP boundaries, editor handover, and quality control—see the [design-to-WordPress workflow guide](DESIGN-WORKFLOW.md).
+We have not tested the combinations below as bundles. The [design-to-WordPress workflow guide](DESIGN-WORKFLOW.md) shows how to use skills and MCP tools to build a theme from a visual reference and check that editors can update it.
 
 | Goal | Try together |
 | --- | --- |
@@ -169,7 +167,9 @@ These are starting points, not tested bundles. Select tools for the work at hand
 
 ## Model and skill benchmark
 
-The [benchmark framework](benchmark/README.md) compares individual skills and models across themes, plugins, fixes, performance, and accessibility using WordPress Playground in CI. It includes native API adapters and OpenRouter, a USD 20 per-model budget limit, and reproducible reports. Its first [practical scenario](benchmark/LANDING-PAGE.md) delivers an editable agency landing page with a fixed visual brief, editor handover tests, screenshots and blinded human review. [Published model snapshots](benchmark/results/) retain the latest safe result for each model; raw benchmark output remains local and ignored.
+The [benchmark](benchmark/README.md) compares the same model with and without one skill. CI runs theme, plugin, bug fix, performance, and accessibility checks in WordPress Playground. The benchmark supports native APIs and OpenRouter, caps spending at USD 20 per model, and generates reproducible reports.
+
+The [landing-page task](benchmark/LANDING-PAGE.md) asks for an editable agency site based on a fixed visual brief. The benchmark tests edits in WordPress and gives reviewers screenshots without model or skill names. [Published results](benchmark/results/) keep the latest sanitized snapshot for each model. Git ignores raw runs.
 
 ## Contributing
 
